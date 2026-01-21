@@ -1,0 +1,67 @@
+@model StudentsManagement.Models.Enrollment
+
+@{
+    ViewData["Title"] = "Edit";
+}
+
+<h1>Edit</h1>
+
+<h4>Enrollment</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Id" />
+            
+            <div class="form-group">
+                <label asp-for="StudentId" class="control-label"></label>
+                <select asp-for="StudentId" class="form-control" asp-items="ViewBag.StudentId" disabled></select>
+                <input type="hidden" asp-for="StudentId" />
+                <span asp-validation-for="StudentId" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="CourseClassId" class="control-label"></label>
+                <select asp-for="CourseClassId" class="form-control" asp-items="ViewBag.CourseClassId" disabled></select>
+                <input type="hidden" asp-for="CourseClassId" />
+                <span asp-validation-for="CourseClassId" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="ProcessScore" class="control-label"></label>
+                <input asp-for="ProcessScore" class="form-control" />
+                <span asp-validation-for="ProcessScore" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="MidtermScore" class="control-label"></label>
+                <input asp-for="MidtermScore" class="form-control" />
+                <span asp-validation-for="MidtermScore" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="FinalScore" class="control-label"></label>
+                <input asp-for="FinalScore" class="form-control" />
+                <span asp-validation-for="FinalScore" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="AverageScore" class="control-label"></label>
+                <input asp-for="AverageScore" class="form-control" />
+                <span asp-validation-for="AverageScore" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="TeacherComment" class="control-label"></label>
+                <textarea asp-for="TeacherComment" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="TeacherComment" class="text-danger"></span>
+            </div>
+            <div class="form-group mt-3">
+                <input type="submit" value="Save" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

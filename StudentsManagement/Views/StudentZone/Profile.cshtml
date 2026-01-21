@@ -1,0 +1,241 @@
+@model StudentsManagement.Models.Student
+
+@{
+    ViewData["Title"] = "Hồ sơ cá nhân";
+}
+
+<div class="container py-4">
+    @if (Model == null)
+    {
+        <div class="alert alert-warning">
+            <h4 class="alert-heading">Thông báo</h4>
+            <p>@ViewBag.ErrorMessage</p>
+            <hr>
+            <p class="mb-0">Vui lòng liên hệ phòng đào tạo nếu bạn tin rằng đây là một sự nhầm lẫn.</p>
+        </div>
+        <div class="text-center">
+            <a asp-action="Index" class="btn btn-primary">Quay lại Vùng Sinh Viên</a>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            <!-- Sidebar / Profile Card -->
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-body text-center">
+                        <div class="mb-3 position-relative d-inline-block">
+                             @{
+                                var photoPath = string.IsNullOrEmpty(Model.PhotoPath) ? "/images/default-avatar.png" : Model.PhotoPath;
+                            }
+                            <img src="@photoPath" alt="@Model.FullName" 
+                                 class="rounded-circle img-thumbnail shadow-sm" style="width: 150px; height: 150px; object-fit: cover;">
+                             @{
+                                var safetyClass = "bg-secondary";
+                                if (Model.SafetyStatus == "An toàn") safetyClass = "bg-success";
+                                else if (Model.SafetyStatus == "Bị ảnh hưởng") safetyClass = "bg-danger";
+                                else if (Model.SafetyStatus == "Cần hỗ trợ") safetyClass = "bg-warning";
+                            }
+                            <span class="position-absolute bottom-0 end-0 p-2 @safetyClass border border-light rounded-circle" title="Trạng thái: @Model.SafetyStatus">
+                                <span class="visually-hidden">@Model.SafetyStatus</span>
+                            </span>
+                        </div>
+                        <h4 class="card-title mb-1">@Model.FullName</h4>
+                        <p class="text-muted mb-2">@Model.StudentCode</p>
+                        <span class="badge bg-primary mb-3">@Model.Status</span>
+                        @if (ViewBag.PendingTuition > 0)
+                        {
+                            <div class="mb-3">
+                                <span class="badge bg-warning text-dark"><i class="bi bi-currency-dollar"></i> Nợ học phí: @ViewBag.PendingTuition.ToString("N0") đ</span>
+                            </div>
+                        } else {
+                             <div class="mb-3">
+                                <span class="badge bg-success"><i class="bi bi-check-circle"></i> Đã hoàn thành học phí</span>
+                            </div>
+                        }
+
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-outline-primary"><i class="bi bi-pencil-square"></i> Cập nhật hồ sơ</button>
+                            <button class="btn btn-outline-danger"><i class="bi bi-shield-exclamation"></i> Báo cáo sự cố</button>
+                        </div>
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-envelope me-2"></i> Email</span>
+                            <span class="text-muted text-truncate" style="max-width: 200px;">@Model.Email</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-telephone me-2"></i> SĐT</span>
+                            <span class="text-muted">@Model.PhoneNumber</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-book me-2"></i> Lớp</span>
+                            <span class="text-muted">@Model.Class</span>
+                        </li>
+                         <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-building me-2"></i> Khoa</span>
+                            <span class="text-muted">@Model.Faculty</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="col-md-8">
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-header bg-white border-bottom-0 pb-0">
+                        <ul class="nav nav-tabs card-header-tabs" id="studentTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button" role="tab"><i class="bi bi-info-circle me-1"></i> Tổng quan</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="scores-tab" data-bs-toggle="tab" data-bs-target="#scores" type="button" role="tab"><i class="bi bi-journal-check me-1"></i> Kết quả học tập</button>
+                            </li>
+                             <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="activities-tab" data-bs-toggle="tab" data-bs-target="#activities" type="button" role="tab"><i class="bi bi-activity me-1"></i> Hoạt động</button>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="card-body">
+                        <div class="tab-content" id="studentTabsContent">
+                            <!-- Overview Tab -->
+                            <div class="tab-pane fade show active" id="overview" role="tabpanel">
+                                <h5 class="card-title text-primary mb-3">Thông tin chi tiết</h5>
+                                <div class="row g-3">
+                                    <div class="col-sm-6">
+                                        <label class="text-muted small">Ngày sinh</label>
+                                        <p class="fw-bold">@Model.DateOfBirth.ToString("dd/MM/yyyy")</p>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="text-muted small">Giới tính</label>
+                                        <p class="fw-bold">@Model.Gender</p>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="text-muted small">CCCD/CMND</label>
+                                        <p class="fw-bold">@Model.IdentityCard</p>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="text-muted small">Khóa học</label>
+                                        <p class="fw-bold">@Model.Course</p>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="text-muted small">Địa chỉ thường trú</label>
+                                        <p class="fw-bold">@Model.PermanentAddress</p>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="text-muted small">Địa chỉ hiện tại</label>
+                                        <p class="fw-bold">
+                                            @Model.Address
+                                            @{
+                                                var locationParts = new[] { Model.Ward, Model.Province }.Where(s => !string.IsNullOrEmpty(s));
+                                                var locationString = string.Join(", ", locationParts);
+                                            }
+                                            @if (!string.IsNullOrEmpty(locationString))
+                                            {
+                                                <text>(@locationString)</text>
+                                            }
+                                        </p>
+                                    </div>
+                                     <div class="col-12">
+                                        <label class="text-muted small">Loại cư trú</label>
+                                        <span class="badge @(Model.ResidenceType == "Ký túc xá" ? "bg-info" : "bg-warning text-dark")">@Model.ResidenceType</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Scores Tab -->
+                            <div class="tab-pane fade" id="scores" role="tabpanel">
+                                <h5 class="card-title text-primary mb-3">Bảng điểm học phần</h5>
+                                @if (Model.Enrollments != null && Model.Enrollments.Any())
+                                {
+                                    <div class="table-responsive">
+                                        <table class="table table-hover align-middle">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th>Môn học</th>
+                                                    <th class="text-center">Số TC</th>
+                                                    <th class="text-center">QT</th>
+                                                    <th class="text-center">GK</th>
+                                                    <th class="text-center">CK</th>
+                                                    <th class="text-center">Tổng</th>
+                                                    <th class="text-center">Chữ</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var enrollment in Model.Enrollments)
+                                                {
+                                                    <tr>
+                                                        <td>
+                                                            <div class="fw-bold">@enrollment.CourseClass?.Subject?.SubjectName</div>
+                                                            <small class="text-muted">@enrollment.CourseClass?.ClassCode</small>
+                                                        </td>
+                                                        <td class="text-center">@enrollment.CourseClass?.Subject?.Credits</td>
+                                                        <td class="text-center">@enrollment.ProcessScore</td>
+                                                        <td class="text-center">@enrollment.MidtermScore</td>
+                                                        <td class="text-center">@enrollment.FinalScore</td>
+                                                        <td class="text-center fw-bold">@enrollment.AverageScore</td>
+                                                        <td class="text-center">
+                                                            @{
+                                                                string gradeChar = "F";
+                                                                string badgeClass = "bg-danger";
+                                                                
+                                                                if (enrollment.AverageScore >= 8.5) { gradeChar = "A"; badgeClass = "bg-success"; }
+                                                                else if (enrollment.AverageScore >= 7.0) { gradeChar = "B"; badgeClass = "bg-info"; }
+                                                                else if (enrollment.AverageScore >= 5.5) { gradeChar = "C"; badgeClass = "bg-warning text-dark"; }
+                                                                else if (enrollment.AverageScore >= 4.0) { gradeChar = "D"; badgeClass = "bg-warning text-dark"; }
+                                                            }
+                                                            <span class="badge @badgeClass">@gradeChar</span>
+                                                        </td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    
+                                    <div class="mt-3 p-3 bg-light rounded">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span>Điểm trung bình tích lũy (GPA):</span>
+                                            <span class="h4 text-primary mb-0">@Model.GPA</span>
+                                        </div>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="text-center py-4">
+                                        <i class="bi bi-clipboard-x display-4 text-muted"></i>
+                                        <p class="mt-3 text-muted">Chưa có dữ liệu điểm thi.</p>
+                                    </div>
+                                }
+                            </div>
+                            
+                            <!-- Activities/Notes Tab -->
+                            <div class="tab-pane fade" id="activities" role="tabpanel">
+                                <h5 class="card-title text-primary mb-3">Điểm rèn luyện & Ghi chú</h5>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="card bg-light border-0 h-100">
+                                            <div class="card-body text-center">
+                                                <h6 class="text-muted">Điểm rèn luyện</h6>
+                                                <h1 class="display-4 fw-bold text-success">@Model.TrainingPoint</h1>
+                                                <p>Xếp loại: @(Model.TrainingPoint >= 90 ? "Xuất sắc" : Model.TrainingPoint >= 80 ? "Tốt" : Model.TrainingPoint >= 65 ? "Khá" : "Trung bình")</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                     <div class="col-md-6">
+                                         <div class="card border-0 h-100">
+                                            <div class="card-body">
+                                                <h6 class="text-muted">Ghi chú / Nhận xét</h6>
+                                                <p>@(!string.IsNullOrEmpty(Model.Notes) ? Model.Notes : "Không có ghi chú nào.")</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

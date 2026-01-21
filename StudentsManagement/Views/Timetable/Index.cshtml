@@ -1,0 +1,107 @@
+@model IEnumerable<StudentsManagement.Models.CourseClass>
+@{
+    ViewData["Title"] = "Thời khóa biểu";
+    var startHour = 7; // 7:00 AM start
+}
+
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h2 class="fw-bold text-primary">
+                <i class="bi bi-calendar-week me-2"></i>Thời khóa biểu @ViewBag.Role
+            </h2>
+            <p class="text-muted">Học kỳ 1 - Năm học 2024-2025</p>
+        </div>
+        <div class="col-auto">
+             <button class="btn btn-outline-primary" onclick="window.print()">
+                <i class="bi bi-printer me-2"></i>In lịch
+            </button>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover text-center align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th style="width: 80px;">Tiết</th>
+                            <th style="width: 13%;">Thứ 2</th>
+                            <th style="width: 13%;">Thứ 3</th>
+                            <th style="width: 13%;">Thứ 4</th>
+                            <th style="width: 13%;">Thứ 5</th>
+                            <th style="width: 13%;">Thứ 6</th>
+                            <th style="width: 13%;">Thứ 7</th>
+                            <th style="width: 13%;">Chủ nhật</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            // Ma trận đánh dấu ô đã được "chiếm" bởi rowspan
+                            // [Tiết, Thứ] (1-12, 2-8)
+                            bool[,] occupied = new bool[14, 9];
+                        }
+
+                        @for (int period = 1; period <= 12; period++)
+                        {
+                            <tr>
+                                <td class="fw-bold bg-light text-secondary">
+                                    <div class="fs-5">@period</div>
+                                    <small class="d-block text-muted" style="font-size: 0.7rem;">
+                                        @(startHour + period - 1):00 - @(startHour + period):00
+                                    </small>
+                                </td>
+
+                                @for (int day = 2; day <= 8; day++)
+                                {
+                                    if (occupied[period, day])
+                                    {
+                                        continue; 
+                                    }
+
+                                    // Tìm lớp học bắt đầu tại (Thứ, Tiết) này
+                                    var classes = Model.Where(c => c.DayOfWeek == day && c.StartPeriod == period).ToList();
+
+                                    if (classes.Any())
+                                    {
+                                        var c = classes.First(); // Giả sử không trùng lịch, lấy cái đầu tiên
+                                        int duration = (c.EndPeriod - c.StartPeriod) + 1;
+                                        if (duration < 1) { duration = 1; }
+
+                                        // Đánh dấu các ô tiếp theo là đã chiếm
+                                        for (int i = 0; i < duration; i++)
+                                        {
+                                            if (period + i <= 13) 
+                                                occupied[period + i, day] = true;
+                                        }
+
+                                        <td rowspan="@duration" class="bg-primary bg-opacity-10 border-primary border-opacity-25 p-2 transition-hover">
+                                            <div class="fw-bold text-primary">@c.Subject?.SubjectName</div>
+                                            <div class="badge bg-primary mb-1">@c.Room</div>
+                                            <div class="small text-muted"> <i class="bi bi-person"></i> @(c.Lecturer?.FullName ?? "N/A")</div>
+                                            <div class="small text-muted">(@c.ClassCode)</div>
+                                        </td>
+                                    }
+                                    else
+                                    {
+                                        // Kiểm tra xem có lớp nào đang chạy qua ô này mà không bắt đầu tại đây không?
+                                        // Nếu occupied[period, day] == false nghĩa là không có lớp nào đè lên từ trên xuống
+                                        // VÀ cũng không có lớp nào bắt đầu tại đây -> Render ô trống
+                                        <td></td>
+                                    }
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .transition-hover:hover {
+        background-color: rgba(13, 110, 253, 0.2) !important;
+        cursor: pointer;
+    }
+</style>

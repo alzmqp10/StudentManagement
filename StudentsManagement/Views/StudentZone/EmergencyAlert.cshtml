@@ -1,0 +1,84 @@
+﻿@{
+    ViewData["Title"] = "Cảnh báo khẩn cấp";
+}
+
+<div class="container mt-4">
+    <div class="alert alert-danger" role="alert">
+        <h4 class="alert-heading"><i class="bi bi-exclamation-triangle-fill"></i> CẢNH BÁO KHẨN CẤP</h4>
+        <p>Gửi thông báo cảnh báo thiên tai hoặc tình huống khẩn cấp đến sinh viên theo khu vực</p>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            <h5><i class="bi bi-check-circle-fill"></i> @TempData["SuccessMessage"]</h5>
+            <hr />
+            <p><strong>Số sinh viên nhận cảnh báo:</strong> @TempData["AlertedStudents"]</p>
+            <p><strong>Nội dung:</strong> @TempData["AlertMessage"]</p>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card">
+        <div class="card-header bg-danger text-white">
+            <h5 class="mb-0"><i class="bi bi-megaphone-fill"></i> Gửi cảnh báo đến khu vực</h5>
+        </div>
+        <div class="card-body">
+            <form asp-action="SendAlert" method="post">
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Tỉnh/Thành phố</label>
+                        <input type="text" name="province" class="form-control" placeholder="Ví dụ: Thái Nguyên" />
+                        <small class="text-muted">Để trống để gửi cho tất cả</small>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Phường/Xã</label>
+                        <input type="text" name="ward" class="form-control" placeholder="Ví dụ: Phường Quang Trung" />
+                        <small class="text-muted">Để trống để gửi cho tất cả phường/xã</small>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label"><strong>Nội dung cảnh báo</strong></label>
+                    <textarea name="message" class="form-control" rows="5" required placeholder="Nhập nội dung cảnh báo..."></textarea>
+                </div>
+
+                <div class="alert alert-warning">
+                    <h6><i class="bi bi-info-circle"></i> Mẫu thông báo gợi ý:</h6>
+                    <ul class="mb-0">
+                        <li>🔴 Cảnh báo lũ lụt: Khu vực [tên khu vực] đang có nguy cơ ngập lụt. Các em hãy di chuyển đến nơi an toàn và liên hệ khẩn cấp: [SĐT]</li>
+                        <li>🔴 Cảnh báo bão: Bão số X đang tiến vào khu vực. Các em hãy ở trong nhà, chuẩn bị lương thực và nước uống</li>
+                        <li>🔴 Cảnh báo dịch bệnh: Phát hiện ca dương tính tại [địa điểm]. Các em hạn chế ra ngoài, đeo khẩu trang</li>
+                        <li>🔴 Cảnh báo sạt lở: Nguy cơ sạt lở đất tại [khu vực]. Tránh xa khu vực nguy hiểm</li>
+                    </ul>
+                </div>
+
+                <button type="submit" class="btn btn-danger btn-lg">
+                    <i class="bi bi-send-fill"></i> Gửi cảnh báo ngay
+                </button>
+                <a asp-action="Index" class="btn btn-secondary btn-lg">
+                    <i class="bi bi-x-circle"></i> Hủy bỏ
+                </a>
+            </form>
+        </div>
+    </div>
+
+    <!-- Hướng dẫn sử dụng -->
+    <div class="card mt-4">
+        <div class="card-header bg-light">
+            <h5 class="mb-0"><i class="bi bi-question-circle-fill"></i> Hướng dẫn sử dụng</h5>
+        </div>
+        <div class="card-body">
+            <h6>Cách gửi cảnh báo:</h6>
+            <ol>
+                <li><strong>Xác định khu vực:</strong> Chọn Tỉnh/Huyện/Xã cần gửi cảnh báo (hoặc để trống để gửi cho tất cả)</li>
+                <li><strong>Soạn nội dung:</strong> Viết rõ ràng tình huống khẩn cấp và hướng dẫn sinh viên cần làm gì</li>
+                <li><strong>Gửi ngay:</strong> Nhấn nút "Gửi cảnh báo ngay" để hệ thống gửi đến tất cả sinh viên trong khu vực</li>
+            </ol>
+            <div class="alert alert-info mb-0">
+                <strong>Lưu ý:</strong> Hệ thống sẽ gửi thông báo qua SMS, Email và App notification đến tất cả sinh viên trong khu vực đã chọn
+            </div>
+        </div>
+    </div>
+</div>

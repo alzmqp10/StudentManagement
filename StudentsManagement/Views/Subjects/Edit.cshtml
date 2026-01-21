@@ -1,0 +1,59 @@
+@model StudentsManagement.Models.Subject
+
+@{
+    ViewData["Title"] = "Edit";
+}
+
+<h1>Edit</h1>
+
+<h4>Subject</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Id" />
+            <div class="form-group">
+                <label asp-for="SubjectCode" class="control-label"></label>
+                <input asp-for="SubjectCode" class="form-control" />
+                <span asp-validation-for="SubjectCode" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="SubjectName" class="control-label"></label>
+                <input asp-for="SubjectName" class="form-control" />
+                <span asp-validation-for="SubjectName" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="Credits" class="control-label fw-bold"></label>
+                <input asp-for="Credits" class="form-control" type="number" min="1" max="20" />
+                <span asp-validation-for="Credits" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="CreditPrice" class="control-label fw-bold"></label>
+                <div class="input-group">
+                    <input asp-for="CreditPrice" class="form-control" type="number" step="1000" />
+                    <span class="input-group-text">VNĐ</span>
+                </div>
+                <span asp-validation-for="CreditPrice" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="PrerequisiteSubjectId" class="control-label fw-bold"></label>
+                <select asp-for="PrerequisiteSubjectId" class="form-control" asp-items="ViewBag.PrerequisiteSubjectId">
+                    <option value="">-- Không có môn tiên quyết --</option>
+                </select>
+                <span asp-validation-for="PrerequisiteSubjectId" class="text-danger"></span>
+            </div>
+            <div class="form-group mt-3">
+                <input type="submit" value="Lưu thay đổi" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

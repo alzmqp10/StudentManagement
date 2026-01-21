@@ -1,0 +1,390 @@
+﻿@{
+    ViewData["Title"] = "Thống kê tổng hợp";
+}
+
+<div class="container mt-4">
+    <h1 class="text-primary"><i class="bi bi-bar-chart-line-fill"></i> THỐNG KÊ TỔNG HỢP</h1>
+    <p class="lead">Bức tranh toàn cảnh về sinh viên, học lực và phân bố địa lý</p>
+    <hr />
+
+    <!-- Thống kê số lượng -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary h-100 shadow">
+                <div class="card-body text-center">
+                    <h1 class="display-4 fw-bold">@ViewBag.TotalStudents</h1>
+                    <p class="fs-5">Tổng sinh viên</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success h-100 shadow">
+                <div class="card-body text-center">
+                    <h1 class="display-4 fw-bold">@ViewBag.ExcellentStudents</h1>
+                    <p class="fs-5">Sinh viên Xuất sắc</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning h-100 shadow">
+                <div class="card-body text-center">
+                    <h1 class="display-4 fw-bold">@ViewBag.AverageGPA.ToString("F2")</h1>
+                    <p class="fs-5">GPA Trung bình</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-danger h-100 shadow">
+                <div class="card-body text-center">
+                    <h1 class="display-4 fw-bold">@ViewBag.WeakStudents</h1>
+                    <p class="fs-5">Cảnh báo học vụ</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Biểu đồ -->
+    <div class="row mb-5">
+        <!-- Biểu đồ Học lực -->
+        <div class="col-md-6">
+            <div class="card shadow h-100">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-pie-chart-fill text-primary"></i> Phân bố học lực</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="achievementChart"></canvas>
+                    <p class="text-center text-muted small mt-2"><i>(Nhấn vào biểu đồ để xem chi tiết)</i></p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Biểu đồ Khóa học -->
+        <div class="col-md-6">
+            <div class="card shadow h-100">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-bar-chart-fill text-success"></i> Sinh viên theo Khóa</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="courseChart"></canvas>
+                    <p class="text-center text-muted small mt-2"><i>(Nhấn vào cột để xem chi tiết)</i></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-5">
+        <!-- Biểu đồ Khoa -->
+        <div class="col-md-12">
+            <div class="card shadow">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-diagram-3-fill text-info"></i> Sinh viên theo Khoa/Ngành</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="facultyChart" style="max-height: 400px;"></canvas>
+                    <p class="text-center text-muted small mt-2"><i>(Nhấn vào cột để xem chi tiết)</i></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thống kê Đào tạo -->
+    <h3 class="text-primary mt-5"><i class="bi bi-journal-bookmark-fill"></i> THỐNG KÊ ĐÀO TẠO</h3>
+    <hr />
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="card text-white bg-info h-100 shadow">
+                <div class="card-body text-center">
+                    <h1 class="display-4 fw-bold">@ViewBag.TotalSubjects</h1>
+                    <p class="fs-5">Môn học</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-secondary h-100 shadow">
+                <div class="card-body text-center">
+                    <h1 class="display-4 fw-bold">@ViewBag.TotalClasses</h1>
+                    <p class="fs-5">Lớp học phần</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-dark h-100 shadow">
+                <div class="card-body text-center">
+                    <h1 class="display-4 fw-bold">@ViewBag.TotalLecturers</h1>
+                    <p class="fs-5">Giảng viên</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success h-100 shadow">
+                <div class="card-body text-center">
+                    <h1 class="display-4 fw-bold">@ViewBag.AverageClassSize</h1>
+                    <p class="fs-5">SV/Lớp (TB)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-5">
+        <!-- Top Môn học -->
+        <div class="col-md-6">
+            <div class="card shadow h-100">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-book-fill text-primary"></i> Top Môn học đông SV nhất</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    @foreach (var item in ViewBag.TopSubjects)
+                    {
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            @item.SubjectName
+                            <span class="badge bg-primary rounded-pill">@item.TotalStudents SV</span>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Giảng viên -->
+        <div class="col-md-6">
+            <div class="card shadow h-100">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-person-badge-fill text-success"></i> Giảng viên dạy nhiều lớp nhất</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    @foreach (var item in ViewBag.TopLecturers)
+                    {
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            @item.LecturerName
+                            <span class="badge bg-success rounded-pill">@item.ClassCount lớp</span>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bảng thống kê chi tiết -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Top 5 Tỉnh/Thành phố đông SV nhất</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    @foreach (var item in ViewBag.StudentsByProvince)
+                    {
+                        <button type="button" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" 
+                                onclick="showStudentList('Province', '@item.Province')">
+                            @item.Province
+                            <span class="badge bg-primary rounded-pill">@item.Count</span>
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Tình trạng cư trú</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    @foreach (var item in ViewBag.StudentsByResidence)
+                    {
+                        var label = string.IsNullOrEmpty(item.ResidenceType) ? "Chưa cập nhật" : item.ResidenceType;
+                        <button type="button" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                                onclick="showStudentList('Residence', '@label')">
+                            @label
+                            <span class="badge bg-info rounded-pill">@item.Count</span>
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Chi tiết Sinh viên -->
+<div class="modal fade" id="studentDetailModal" tabindex="-1" aria-labelledby="studentDetailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="studentDetailModalLabel">Danh sách sinh viên</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="studentDetailContent">
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // Hàm hiển thị Modal chi tiết
+    function showStudentList(type, value) {
+        const modalTitle = document.getElementById('studentDetailModalLabel');
+        const modalContent = document.getElementById('studentDetailContent');
+        const modal = new bootstrap.Modal(document.getElementById('studentDetailModal'));
+        
+        // Cập nhật tiêu đề
+        let titlePrefix = "";
+        switch(type) {
+            case 'Achievement': titlePrefix = "Học lực: "; break;
+            case 'Course': titlePrefix = "Khóa: "; break;
+            case 'Faculty': titlePrefix = "Khoa: "; break;
+            case 'Province': titlePrefix = "Tỉnh/Thành: "; break;
+            case 'Residence': titlePrefix = "Cư trú: "; break;
+        }
+        modalTitle.textContent = titlePrefix + value;
+        
+        // Reset nội dung loading
+        modalContent.innerHTML = `
+            <div class="text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-2">Đang tải dữ liệu...</p>
+            </div>
+        `;
+        
+        modal.show();
+
+        // Gọi API lấy dữ liệu
+        fetch(`/Analytics/GetStudentsDetail?type=${type}&value=${encodeURIComponent(value)}`)
+            .then(response => response.text())
+            .then(html => {
+                modalContent.innerHTML = html;
+            })
+            .catch(error => {
+                modalContent.innerHTML = `<div class="alert alert-danger">Lỗi tải dữ liệu: ${error}</div>`;
+            });
+    }
+
+    // --- Cấu hình Biểu đồ ---
+
+    // 1. Biểu đồ Học lực
+    const achievementCtx = document.getElementById('achievementChart').getContext('2d');
+    new Chart(achievementCtx, {
+        type: 'pie',
+        data: {
+            labels: ['Xuất sắc', 'Giỏi', 'Khá', 'Trung bình', 'Yếu/Kém'],
+            datasets: [{
+                data: [
+                    @ViewBag.ExcellentStudents, 
+                    @ViewBag.GoodStudents, 
+                    @ViewBag.FairStudents, 
+                    @ViewBag.AverageStudents, 
+                    @ViewBag.WeakStudents
+                ],
+                backgroundColor: ['#198754', '#0d6efd', '#0dcaf0', '#ffc107', '#dc3545']
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom' },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            let label = context.label || '';
+                            if (label) {
+                                label += ': ';
+                            }
+                            let value = context.raw;
+                            let total = context.chart._metasets[context.datasetIndex].total;
+                            let percentage = Math.round((value / total) * 100) + '%';
+                            return label + value + ' (' + percentage + ')';
+                        }
+                    }
+                }
+            },
+            onClick: (e, elements, chart) => {
+                if (elements[0]) {
+                    const i = elements[0].index;
+                    const label = chart.data.labels[i];
+                    showStudentList('Achievement', label);
+                }
+            },
+            onHover: (event, chartElement) => {
+                event.native.target.style.cursor = chartElement[0] ? 'pointer' : 'default';
+            }
+        }
+    });
+
+    // 2. Biểu đồ Khóa học
+    const courseData = @Html.Raw(Json.Serialize(ViewBag.StudentsByCourse));
+    const courseLabels = courseData.map(x => x.course || 'Chưa rõ');
+    const courseCounts = courseData.map(x => x.count);
+
+    const courseCtx = document.getElementById('courseChart').getContext('2d');
+    new Chart(courseCtx, {
+        type: 'bar',
+        data: {
+            labels: courseLabels,
+            datasets: [{
+                label: 'Số lượng sinh viên',
+                data: courseCounts,
+                backgroundColor: '#6610f2'
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true }
+            },
+            onClick: (e, elements, chart) => {
+                if (elements[0]) {
+                    const i = elements[0].index;
+                    const label = chart.data.labels[i];
+                    showStudentList('Course', label);
+                }
+            },
+            onHover: (event, chartElement) => {
+                event.native.target.style.cursor = chartElement[0] ? 'pointer' : 'default';
+            }
+        }
+    });
+
+    // 3. Biểu đồ Khoa
+    const facultyData = @Html.Raw(Json.Serialize(ViewBag.StudentsByFaculty));
+    const facultyLabels = facultyData.map(x => x.faculty || 'Chưa rõ');
+    const facultyCounts = facultyData.map(x => x.count);
+
+    const facultyCtx = document.getElementById('facultyChart').getContext('2d');
+    new Chart(facultyCtx, {
+        type: 'bar',
+        data: {
+            labels: facultyLabels,
+            datasets: [{
+                label: 'Số lượng sinh viên',
+                data: facultyCounts,
+                backgroundColor: '#20c997'
+            }]
+        },
+        options: {
+            responsive: true,
+            indexAxis: 'y',
+            scales: {
+                x: { beginAtZero: true }
+            },
+            onClick: (e, elements, chart) => {
+                if (elements[0]) {
+                    const i = elements[0].index;
+                    const label = chart.data.labels[i];
+                    showStudentList('Faculty', label);
+                }
+            },
+            onHover: (event, chartElement) => {
+                event.native.target.style.cursor = chartElement[0] ? 'pointer' : 'default';
+            }
+        }
+    });
+</script>

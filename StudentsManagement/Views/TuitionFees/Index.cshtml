@@ -1,0 +1,85 @@
+@model IEnumerable<StudentsManagement.Models.TuitionFee>
+
+@{
+    ViewData["Title"] = "Quản lý Học phí";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="text-primary"><i class="bi bi-cash-coin me-2"></i>Danh sách học phí</h2>
+        <div>
+            @if (User.IsInRole("Admin"))
+            {
+                 <div class="btn-group me-2">
+                    <a asp-action="Index" class="btn btn-outline-secondary @(ViewData["IsPaidFilter"] == null ? "active" : "")">Tất cả</a>
+                    <a asp-action="Index" asp-route-isPaid="true" class="btn btn-outline-success @(ViewData["IsPaidFilter"] is bool b && b == true ? "active" : "")">Đã thu</a>
+                    <a asp-action="Index" asp-route-isPaid="false" class="btn btn-outline-danger @(ViewData["IsPaidFilter"] is bool b2 && b2 == false ? "active" : "")">Chưa thu</a>
+                </div>
+
+                <a asp-action="Create" class="btn btn-success">
+                    <i class="bi bi-plus-circle me-1"></i> Tạo thu phí mới
+                </a>
+            }
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0 align-middle">
+                    <thead class="table-primary text-nowrap">
+                        <tr>
+                            <th>Sinh viên</th>
+                            <th>Mã SV</th>
+                            <th>Số tiền</th>
+                            <th>Học kỳ/Năm học</th>
+                            <th>Trạng thái</th>
+                            <th>Ngày thanh toán</th>
+                            <th class="text-center" style="width: 150px;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold">@Html.DisplayFor(modelItem => item.Student!.FullName)</td>
+                                <td>@Html.DisplayFor(modelItem => item.Student!.StudentCode)</td>
+                                <td class="text-end fw-bold text-danger">@item.Amount.ToString("N0") đ</td>
+                                <td>@item.Semester - @item.SchoolYear</td>
+                                <td>
+                                    @if(item.IsPaid)
+                                    {
+                                        <span class="badge bg-success">Đã thanh toán</span>
+                                    } else
+                                    {
+                                        <span class="badge bg-warning text-dark">Chưa thanh toán</span>
+                                    }
+                                </td>
+                                <td>@(item.PaymentDate.HasValue ? item.PaymentDate.Value.ToString("dd/MM/yyyy") : "-")</td>
+                                <td class="text-center">
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        @if (User.IsInRole("Admin"))
+                                        {
+                                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-warning" title="Sửa">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                        }
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-info" title="Chi tiết">
+                                            <i class="bi bi-info-circle"></i>
+                                        </a>
+                                        @if (User.IsInRole("Admin"))
+                                        {
+                                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-danger" title="Xóa">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

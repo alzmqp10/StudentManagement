@@ -1,0 +1,28 @@
+﻿@{
+    ViewData["Title"] = "Nhập dữ liệu từ Excel";
+}
+
+<h1>Nhập dữ liệu từ Excel</h1>
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Import" enctype="multipart/form-data" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group mb-3">
+                <label class="control-label">Chọn file Excel (.xlsx)</label>
+                <input type="file" name="file" class="form-control" accept=".xlsx" />
+                <small class="form-text text-muted">
+                    Chưa có file mẫu? <a asp-action="DownloadTemplate">Tải xuống file mẫu tại đây</a>
+                </small>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Nhập dữ liệu" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

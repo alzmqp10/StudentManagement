@@ -1,0 +1,87 @@
+@model IEnumerable<StudentsManagement.Models.Student>
+
+@{
+    ViewData["Title"] = ViewBag.Title;
+}
+
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-action="Index">Vùng sinh viên</a></li>
+            <li class="breadcrumb-item active">@ViewBag.Title</li>
+        </ol>
+    </nav>
+
+    <h1><i class="bi bi-list-ul"></i> @ViewBag.Title</h1>
+    <p class="lead">Danh sách sinh viên thuộc nhóm này</p>
+    <hr />
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Mã SV</th>
+                        <th>Họ và tên</th>
+                        <th>Lớp</th>
+                        <th>Địa chỉ</th>
+                        <th>SĐT</th>
+                        <th>Trạng thái an toàn</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.StudentCode</td>
+                            <td>
+                                <a asp-controller="Students" asp-action="Details" asp-route-id="@item.Id" class="text-decoration-none fw-bold">
+                                    @item.FullName
+                                </a>
+                            </td>
+                            <td>@item.Class</td>
+                            <td>@item.Address</td>
+                            <td>@item.PhoneNumber</td>
+                            <td>
+                                @if (item.SafetyStatus == "An toàn")
+                                {
+                                    <span class="badge bg-success">An toàn</span>
+                                }
+                                else if (item.SafetyStatus == "Bị ảnh hưởng")
+                                {
+                                    <span class="badge bg-danger">Bị ảnh hưởng</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Chưa cập nhật</span>
+                                }
+                            </td>
+                            <td>
+                                <a asp-controller="Students" asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-info-circle"></i> Chi tiết
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="text-end text-muted mt-3">
+            Tổng số: @Model.Count() sinh viên
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> Không tìm thấy sinh viên nào trong nhóm này.
+        </div>
+    }
+
+    <div class="mt-4">
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Quay lại
+        </a>
+    </div>
+</div>

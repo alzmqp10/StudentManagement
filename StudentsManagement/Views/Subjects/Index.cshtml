@@ -1,0 +1,72 @@
+@model IEnumerable<StudentsManagement.Models.Subject>
+
+@{
+    ViewData["Title"] = "Danh sách môn học";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="text-primary"><i class="bi bi-book-half me-2"></i>Danh sách môn học</h2>
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="Create" class="btn btn-success">
+                <i class="bi bi-plus-circle me-1"></i> Thêm mới
+            </a>
+        }
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0 align-middle">
+                    <thead class="table-primary text-nowrap">
+                        <tr>
+                            <th>@Html.DisplayNameFor(model => model.SubjectCode)</th>
+                            <th>@Html.DisplayNameFor(model => model.SubjectName)</th>
+                            <th class="text-center">@Html.DisplayNameFor(model => model.Credits)</th>
+                            <th class="text-end">Học phí/TC</th>
+                            <th>Môn tiên quyết</th>
+                            <th class="text-center" style="width: 150px;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold text-primary">@Html.DisplayFor(modelItem => item.SubjectCode)</td>
+                                <td>@Html.DisplayFor(modelItem => item.SubjectName)</td>
+                                <td class="text-center"><span class="badge bg-info text-dark">@Html.DisplayFor(modelItem => item.Credits)</span></td>
+                                <td class="text-end">@item.CreditPrice.ToString("N0") đ</td>
+                                <td>
+                                    @if(item.PrerequisiteSubject != null)
+                                    {
+                                        <span class="badge bg-secondary">@item.PrerequisiteSubject.SubjectCode</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        @if (User.IsInRole("Admin"))
+                                        {
+                                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-warning" title="Sửa">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                        }
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-info" title="Chi tiết">
+                                            <i class="bi bi-info-circle"></i>
+                                        </a>
+                                        @if (User.IsInRole("Admin"))
+                                        {
+                                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-danger" title="Xóa">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

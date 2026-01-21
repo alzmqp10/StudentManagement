@@ -1,0 +1,48 @@
+@model IEnumerable<StudentsManagement.Models.Student>
+
+@if (Model == null || !Model.Any())
+{
+    <div class="alert alert-warning">Không tìm thấy sinh viên nào trong nhóm này.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead>
+                <tr>
+                    <th>MSSV</th>
+                    <th>Họ tên</th>
+                    <th>Lớp</th>
+                    <th>Khoa</th>
+                    <th>GPA</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var student in Model)
+                {
+                    <tr>
+                        <td>@student.StudentCode</td>
+                        <td>
+                            <a asp-controller="Students" asp-action="Details" asp-route-id="@student.Id" class="text-decoration-none fw-bold" target="_blank">
+                                @student.FullName <i class="bi bi-box-arrow-up-right small ms-1"></i>
+                            </a>
+                        </td>
+                        <td>@student.Class</td>
+                        <td>@student.Faculty</td>
+                        <td>
+                            @if (student.GPA.HasValue)
+                            {
+                                <span class="badge @(student.GPA >= 3.6 ? "bg-success" : student.GPA >= 3.2 ? "bg-primary" : student.GPA >= 2.5 ? "bg-info" : "bg-warning")">
+                                    @student.GPA
+                                </span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="text-end text-muted small">
+        Tổng số: @Model.Count() sinh viên
+    </div>
+}

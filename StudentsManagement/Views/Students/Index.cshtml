@@ -1,0 +1,223 @@
+﻿@model IEnumerable<StudentsManagement.Models.Student>
+
+@{
+    ViewData["Title"] = "Danh sách sinh viên";
+}
+
+<div class="container mt-4">
+    <h1>@ViewData["Title"]</h1>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card mb-4">
+        <div class="card-header bg-light">
+            <i class="bi bi-funnel-fill"></i> Bộ lọc tìm kiếm
+        </div>
+        <div class="card-body">
+            <form asp-action="Index" method="get">
+                <div class="row g-3">
+                    <div class="col-md-2">
+                        <label class="form-label">Từ khóa</label>
+                        <input type="text" name="searchString" value="@ViewData["CurrentFilter"]" class="form-control" placeholder="Tên, Mã SV...">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Khoa/Ngành</label>
+                        <select name="searchFaculty" class="form-select">
+                            <option value="">-- Tất cả --</option>
+                            @if (ViewBag.Faculties != null)
+                            {
+                                foreach (var item in ViewBag.Faculties)
+                                {
+                                    if (item != null)
+                                    {
+                                        <option value="@item" selected="@(item == ViewData["CurrentFaculty"]?.ToString())">@item</option>
+                                    }
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Khóa học</label>
+                        <select name="searchCourse" class="form-select">
+                            <option value="">-- Tất cả --</option>
+                            @if (ViewBag.Courses != null)
+                            {
+                                foreach (var item in ViewBag.Courses)
+                                {
+                                    if (item != null)
+                                    {
+                                        <option value="@item" selected="@(item == ViewData["CurrentCourse"]?.ToString())">@item</option>
+                                    }
+                                }
+                            }
+                        </select>
+                    </div>                     <div class="col-md-2">
+                        <label class="form-label">Điểm GPA từ</label>
+                        <input type="number" step="0.1" min="0" max="10" name="minGPA" value="@ViewData["CurrentMinGPA"]" class="form-control" placeholder="0.0">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Đến GPA</label>
+                        <input type="number" step="0.1" min="0" max="10" name="maxGPA" value="@ViewData["CurrentMaxGPA"]" class="form-control" placeholder="10.0">
+                    </div>                    <div class="col-md-2">
+                        <label class="form-label">Lớp</label>
+                        <select name="searchClass" class="form-select">
+                            <option value="">-- Tất cả --</option>
+                            @if (ViewBag.Classes != null)
+                            {
+                                foreach (var item in ViewBag.Classes)
+                                {
+                                    if (item != null)
+                                    {
+                                        <option value="@item" selected="@(item == ViewData["CurrentClass"]?.ToString())">@item</option>
+                                    }
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Quê quán</label>
+                        <select name="searchProvince" class="form-select">
+                            <option value="">-- Tất cả --</option>
+                            @if (ViewBag.Provinces != null)
+                            {
+                                foreach (var item in ViewBag.Provinces)
+                                {
+                                    if (item != null)
+                                    {
+                                        <option value="@item" selected="@(item == ViewData["CurrentProvince"]?.ToString())">@item</option>
+                                    }
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <div class="d-grid gap-2 w-100">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-search"></i> Lọc
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-secondary">Xóa</a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-12 text-end">
+            <div class="btn-group">
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-action="Import" class="btn btn-outline-primary">
+                        <i class="bi bi-upload"></i> Nhập Excel
+                    </a>
+                    <a asp-action="ExportToExcel" class="btn btn-outline-success">
+                        <i class="bi bi-download"></i> Xuất Excel
+                    </a>
+                    <a asp-action="Create" class="btn btn-success">
+                        <i class="bi bi-plus-circle"></i> Thêm sinh viên
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th class="text-center" style="width: 60px;">#</th>
+                    <th>
+                        <a asp-action="Index" asp-route-sortOrder="@ViewData["CodeSortParm"]" asp-route-searchString="@ViewData["CurrentFilter"]" class="text-white text-decoration-none">
+                            Mã SV
+                        </a>
+                    </th>
+                    <th>
+                        <a asp-action="Index" asp-route-sortOrder="@ViewData["NameSortParm"]" asp-route-searchString="@ViewData["CurrentFilter"]" class="text-white text-decoration-none">
+                            Họ và tên
+                        </a>
+                    </th>
+                    <th>Ngày sinh</th>
+                    <th>Email</th>
+                    <th>Số điện thoại</th>
+                    <th>Lớp</th>
+                    <th class="text-center">
+                        <a asp-action="Index" asp-route-sortOrder="@ViewData["GPASortParm"]" asp-route-searchString="@ViewData["CurrentFilter"]" class="text-white text-decoration-none">
+                            GPA
+                        </a>
+                    </th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{ int index = 1; }
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="text-center fw-bold">
+                            @if (string.IsNullOrEmpty(Context.Request.Query["sortOrder"]) && string.IsNullOrEmpty(Context.Request.Query["searchString"]))
+                            {
+                                if (index == 1) { <i class="bi bi-award-fill text-warning fs-4" title="Hạng 1"></i> }
+                                else if (index == 2) { <i class="bi bi-award-fill text-secondary fs-4" title="Hạng 2"></i> }
+                                else if (index == 3) { <i class="bi bi-award-fill text-danger fs-4" title="Hạng 3"></i> }
+                                else { <span class="text-muted">@index</span> }
+                            }
+                            else
+                            {
+                                <span class="text-muted">@index</span>
+                            }
+                        </td>
+                        <td>@item.StudentCode</td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@item.Id" class="text-decoration-none fw-bold text-primary">
+                                @item.FullName
+                            </a>
+                        </td>
+                        <td>@item.DateOfBirth.ToString("dd/MM/yyyy")</td>
+                        <td>@item.Email</td>
+                        <td>@item.PhoneNumber</td>
+                        <td>@item.Class</td>
+                        <td class="text-center">
+                            @if (item.GPA.HasValue)
+                            {
+                                <span class="badge rounded-pill @(item.GPA >= 8 ? "bg-success" : item.GPA >= 6.5 ? "bg-primary" : item.GPA >= 5 ? "bg-warning" : "bg-danger")" style="font-size: 0.9rem;">
+                                    @item.GPA.Value.ToString("F2")
+                                </span>
+                            }
+                        </td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info" title="Chi tiết">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning" title="Sửa">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger" title="Xóa">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                    index++;
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info text-center">
+            <i class="bi bi-info-circle"></i> Không tìm thấy sinh viên nào.
+        </div>
+    }
+</div>

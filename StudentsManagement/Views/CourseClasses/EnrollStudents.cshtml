@@ -1,0 +1,82 @@
+@model IEnumerable<StudentsManagement.Models.Student>
+
+@{
+    ViewData["Title"] = "Thêm sinh viên vào lớp";
+    var courseClass = ViewBag.CourseClass as StudentsManagement.Models.CourseClass;
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="text-primary"><i class="bi bi-person-plus-fill me-2"></i>Thêm sinh viên vào lớp</h2>
+            <h5 class="text-muted">Lớp: @courseClass?.ClassCode - @courseClass?.Subject?.SubjectName</h5>
+        </div>
+        <a asp-action="Details" asp-route-id="@courseClass?.Id" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Quay lại
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form asp-action="EnrollStudents" method="post">
+                <input type="hidden" name="id" value="@courseClass?.Id" />
+                
+                @if (Model.Any())
+                {
+                    <div class="table-responsive mb-3">
+                        <table class="table table-hover table-striped align-middle" id="studentsTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 50px;">
+                                        <input type="checkbox" id="selectAll" class="form-check-input" />
+                                    </th>
+                                    <th>MSSV</th>
+                                    <th>Họ tên</th>
+                                    <th>Lớp HC</th>
+                                    <th>Khoa</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>
+                                            <input type="checkbox" name="studentIds" value="@item.Id" class="form-check-input student-checkbox" />
+                                        </td>
+                                        <td>@item.StudentCode</td>
+                                        <td class="fw-bold">@item.FullName</td>
+                                        <td>@item.Class</td>
+                                        <td>@item.Faculty</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="bi bi-check-circle me-2"></i> Thêm sinh viên đã chọn
+                        </button>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-info text-center">
+                        <i class="bi bi-info-circle me-2"></i> Tất cả sinh viên đã được thêm vào lớp này hoặc không có sinh viên nào khả dụng.
+                    </div>
+                }
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('selectAll').addEventListener('change', function() {
+            var checkboxes = document.getElementsByClassName('student-checkbox');
+            for (var i = 0; i < checkboxes.length; i++) {
+                checkboxes[i].checked = this.checked;
+            }
+        });
+    </script>
+}

@@ -1,0 +1,49 @@
+@model StudentsManagement.Models.AuditLog
+
+@{
+    ViewData["Title"] = "Details";
+}
+
+<div class="container mt-4">
+    <h1>Chi tiết nhật ký</h1>
+
+    <div>
+        <h4>AuditLog</h4>
+        <hr />
+        <dl class="row">
+            <dt class = "col-sm-3">
+                @Html.DisplayNameFor(model => model.Timestamp)
+            </dt>
+            <dd class = "col-sm-9">
+                @Model.Timestamp.ToString("dd/MM/yyyy HH:mm:ss")
+            </dd>
+            <dt class = "col-sm-3">
+                @Html.DisplayNameFor(model => model.Action)
+            </dt>
+            <dd class = "col-sm-9">
+                @Html.DisplayFor(model => model.Action)
+            </dd>
+            <dt class = "col-sm-3">
+                @Html.DisplayNameFor(model => model.UserName)
+            </dt>
+            <dd class = "col-sm-9">
+                @Html.DisplayFor(model => model.UserName)
+            </dd>
+            <dt class = "col-sm-3">
+                @Html.DisplayNameFor(model => model.IpAddress)
+            </dt>
+            <dd class = "col-sm-9">
+                @Html.DisplayFor(model => model.IpAddress)
+            </dd>
+            <dt class = "col-sm-3">
+                @Html.DisplayNameFor(model => model.Details)
+            </dt>
+            <dd class = "col-sm-9">
+                <pre class="bg-light p-3 border rounded">@Html.DisplayFor(model => model.Details)</pre>
+            </dd>
+        </dl>
+    </div>
+    <div>
+        <a asp-action="Index" class="btn btn-secondary">Quay lại danh sách</a>
+    </div>
+</div>

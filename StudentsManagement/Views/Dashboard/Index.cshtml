@@ -1,0 +1,536 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+
+    string assistantTitle = "Trợ lý ảo";
+    string welcomeMessage = "Xin chào! Mình có thể giúp gì cho bạn? (◕‿◕)";
+    
+    if (User.IsInRole("Admin"))
+    {
+        assistantTitle = "Trợ lý Admin";
+        welcomeMessage = "Chào Admin! Em có thể giúp gì cho anh/chị hôm nay? (◕‿◕)";
+    }
+    else if (User.IsInRole("Lecturer"))
+    {
+        assistantTitle = "Trợ lý Giảng viên";
+        welcomeMessage = "Chào Thầy/Cô! Em có thể hỗ trợ công tác giảng dạy thế nào ạ? (◕‿◕)";
+    }
+    else
+    {
+        assistantTitle = "Trợ lý Sinh viên";
+        welcomeMessage = "Chào bạn! Mình là trợ lý học tập của bạn. (◕‿◕)";
+    }
+}
+
+<div class="container-fluid py-4">
+    <!-- Welcome Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-primary text-white shadow-sm border-0" style="background: linear-gradient(45deg, #2193b0, #6dd5ed);">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="fw-bold mb-1">
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <span>Xin chào, Quản trị viên!</span>
+                                }
+                                else if (User.IsInRole("Lecturer"))
+                                {
+                                    <span>Xin chào, Giảng viên!</span>
+                                }
+                                else
+                                {
+                                    <span>Xin chào, @User.Identity?.Name!</span>
+                                }
+                            </h2>
+                            <p class="mb-0 opacity-75">Hôm nay là @DateTime.Now.ToString("dd/MM/yyyy") - Chúc bạn một ngày làm việc hiệu quả.</p>
+                        </div>
+                        <div class="d-none d-md-block">
+                            <i class="bi bi-calendar-check" style="font-size: 3rem; opacity: 0.5;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-3 mb-4">
+        @if (User.IsInRole("Admin") || User.IsInRole("Lecturer"))
+        {
+            <div class="col-md-3">
+                <a asp-controller="Students" asp-action="Index" class="text-decoration-none">
+                    <div class="card border-0 shadow-sm h-100 hover-shadow transition-all">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0 bg-primary bg-opacity-10 p-3 rounded">
+                                    <i class="bi bi-people-fill text-primary fs-3"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6 class="text-muted mb-0">Tổng sinh viên</h6>
+                                    <h3 class="fw-bold mb-0 text-dark">@ViewBag.TotalStudents</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a asp-controller="Students" asp-action="Index" asp-route-minGPA="8.0" class="text-decoration-none">
+                    <div class="card border-0 shadow-sm h-100 hover-shadow transition-all">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0 bg-success bg-opacity-10 p-3 rounded">
+                                    <i class="bi bi-mortarboard-fill text-success fs-3"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6 class="text-muted mb-0">Sinh viên Giỏi/XS</h6>
+                                    <h3 class="fw-bold mb-0 text-dark">@ViewBag.ExcellentStudents</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a asp-controller="Students" asp-action="Index" asp-route-sortOrder="gpa_desc" class="text-decoration-none">
+                    <div class="card border-0 shadow-sm h-100 hover-shadow transition-all">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0 bg-warning bg-opacity-10 p-3 rounded">
+                                    <i class="bi bi-graph-up text-warning fs-3"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6 class="text-muted mb-0">GPA Trung bình</h6>
+                                    <h3 class="fw-bold mb-0 text-dark">@ViewBag.AverageGPA.ToString("F2")</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a asp-controller="Students" asp-action="Index" asp-route-safetyStatus="Bị ảnh hưởng" class="text-decoration-none">
+                    <div class="card border-0 shadow-sm h-100 hover-shadow transition-all">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0 bg-danger bg-opacity-10 p-3 rounded">
+                                    <i class="bi bi-shield-exclamation text-danger fs-3"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6 class="text-muted mb-0">Cảnh báo an toàn</h6>
+                                    <h3 class="fw-bold mb-0 text-dark">@ViewBag.AffectedCount</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            @if (User.IsInRole("Admin")) {
+                <div class="col-md-3">
+                    <a asp-controller="TuitionFees" asp-action="Index" asp-route-isPaid="true" class="text-decoration-none">
+                        <div class="card border-0 shadow-sm h-100 hover-shadow transition-all">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0 bg-success bg-opacity-10 p-3 rounded">
+                                        <i class="bi bi-cash-stack text-success fs-3"></i>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <h6 class="text-muted mb-0">Tổng thu học phí</h6>
+                                        <h3 class="fw-bold mb-0 text-dark">@(ViewBag.SystemTotalPaid?.ToString("N0") ?? "0") đ</h3>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-3">
+                    <a asp-controller="TuitionFees" asp-action="Index" asp-route-isPaid="false" class="text-decoration-none">
+                        <div class="card border-0 shadow-sm h-100 hover-shadow transition-all">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0 bg-danger bg-opacity-10 p-3 rounded">
+                                        <i class="bi bi-cash-coin text-danger fs-3"></i>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <h6 class="text-muted mb-0">Tổng nợ học phí</h6>
+                                        <h3 class="fw-bold mb-0 text-dark">@(ViewBag.SystemTotalDebt?.ToString("N0") ?? "0") đ</h3>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-md-3">
+                <a asp-controller="Enrollments" asp-action="Index" class="text-decoration-none">
+                    <div class="card border-0 shadow-sm h-100 hover-shadow transition-all">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0 bg-primary bg-opacity-10 p-3 rounded">
+                                    <i class="bi bi-person-fill text-primary fs-3"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6 class="text-muted mb-0">GPA Cá nhân</h6>
+                                    <h3 class="fw-bold mb-0 text-dark">@(ViewBag.PersonalGPA?.ToString("F2") ?? "0.00")</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a asp-controller="StudentZone" asp-action="Profile" class="text-decoration-none">
+                    <div class="card border-0 shadow-sm h-100 hover-shadow transition-all">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0 bg-info bg-opacity-10 p-3 rounded">
+                                    <i class="bi bi-shield-check text-info fs-3"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6 class="text-muted mb-0">Trạng thái an toàn</h6>
+                                    <h6 class="fw-bold mb-0 text-success">@ViewBag.PersonalSafetyStatus</h6>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a asp-controller="Enrollments" asp-action="Index" class="text-decoration-none">
+                    <div class="card border-0 shadow-sm h-100 hover-shadow transition-all">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0 bg-success bg-opacity-10 p-3 rounded">
+                                    <i class="bi bi-journal-check text-success fs-3"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6 class="text-muted mb-0">TC Tích lũy / Tổng</h6>
+                                    <h3 class="fw-bold mb-0 text-dark">@ViewBag.CompletedCredits <span class="text-muted fw-normal fs-6">/ @ViewBag.TotalCredits</span></h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-shrink-0 bg-secondary bg-opacity-10 p-3 rounded">
+                                <i class="bi bi-tag-fill text-secondary fs-3"></i>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="text-muted mb-0">Đơn giá tín chỉ</h6>
+                                <h3 class="fw-bold mb-0">@(ViewBag.CreditPrice?.ToString("N0") ?? "0") đ</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <a asp-controller="TuitionFees" asp-action="Index" class="text-decoration-none">
+                    <div class="card border-0 shadow-sm h-100 hover-shadow transition-all">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0 bg-warning bg-opacity-10 p-3 rounded">
+                                    <i class="bi bi-currency-dollar text-warning fs-3"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6 class="text-muted mb-0">Học phí cần đóng</h6>
+                                    <h3 class="fw-bold mb-0 text-danger">@(ViewBag.PendingTuition?.ToString("N0") ?? "0") đ</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a asp-controller="TuitionFees" asp-action="Index" class="text-decoration-none">
+                    <div class="card border-0 shadow-sm h-100 hover-shadow transition-all">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0 bg-success bg-opacity-10 p-3 rounded">
+                                    <i class="bi bi-check-circle-fill text-success fs-3"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6 class="text-muted mb-0">Đã thanh toán</h6>
+                                    <h3 class="fw-bold mb-0 text-success">@(ViewBag.PaidTuition?.ToString("N0") ?? "0") đ</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="row g-4">
+        <!-- Left Column: Quick Actions & Top Students -->
+        <div class="col-lg-8">
+            <!-- Quick Actions -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3">
+                    <h5 class="card-title mb-0 fw-bold"><i class="bi bi-grid-fill text-primary me-2"></i>Chức năng chính</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <div class="col-md-4">
+                                <a asp-controller="Students" asp-action="Index" class="text-decoration-none">
+                                    <div class="card h-100 border-0 bg-light hover-shadow transition-all">
+                                        <div class="card-body text-center p-4">
+                                            <i class="bi bi-person-lines-fill text-primary fs-1 mb-3"></i>
+                                            <h6 class="fw-bold text-dark">Quản lý Sinh viên</h6>
+                                            <p class="small text-muted mb-0">Thêm, sửa, xóa và tìm kiếm hồ sơ</p>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-4">
+                                <a asp-controller="Analytics" asp-action="Index" class="text-decoration-none">
+                                    <div class="card h-100 border-0 bg-light hover-shadow transition-all">
+                                        <div class="card-body text-center p-4">
+                                            <i class="bi bi-bar-chart-line-fill text-success fs-1 mb-3"></i>
+                                            <h6 class="fw-bold text-dark">Thống kê & Báo cáo</h6>
+                                            <p class="small text-muted mb-0">Biểu đồ phân tích dữ liệu học tập</p>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        }
+                        <div class="col-md-4">
+                            <a asp-controller="StudentZone" asp-action="Index" class="text-decoration-none">
+                                <div class="card h-100 border-0 bg-light hover-shadow transition-all">
+                                    <div class="card-body text-center p-4">
+                                        <i class="bi bi-map-fill text-info fs-1 mb-3"></i>
+                                        <h6 class="fw-bold text-dark">Vùng Sinh viên</h6>
+                                        <p class="small text-muted mb-0">Bản đồ phân bố & Cảnh báo khẩn cấp</p>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Students Table -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0 fw-bold"><i class="bi bi-trophy-fill text-warning me-2"></i>Top 5 Sinh viên xuất sắc</h5>
+                    <a asp-controller="Students" asp-action="Index" class="btn btn-sm btn-outline-primary">Xem tất cả</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Họ và tên</th>
+                                <th>Lớp</th>
+                                <th>Khoa</th>
+                                <th class="text-center">GPA</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (ViewBag.TopStudents != null)
+                            {
+                                foreach (var student in ViewBag.TopStudents)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="avatar-initial rounded-circle bg-primary text-white me-2 d-flex justify-content-center align-items-center" style="width: 32px; height: 32px; font-size: 0.8rem;">
+                                                    @student.FullName.Substring(0, 1)
+                                                </div>
+                                                <a asp-controller="Students" asp-action="Details" asp-route-id="@student.Id" class="text-decoration-none fw-bold text-dark">
+                                                    @student.FullName
+                                                </a>
+                                            </div>
+                                        </td>
+                                        <td>@student.Class</td>
+                                        <td>@student.Faculty</td>
+                                        <td class="text-center"><span class="badge bg-success rounded-pill">@student.GPA</span></td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: System Status -->
+        <div class="col-lg-4">
+            <!-- Safety Status -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3">
+                    <h5 class="card-title mb-0 fw-bold"><i class="bi bi-activity text-danger me-2"></i>Trạng thái an toàn</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-3">
+                        <span><i class="bi bi-check-circle-fill text-success me-2"></i>An toàn</span>
+                        <span class="fw-bold">@ViewBag.SafeCount</span>
+                    </div>
+                    <div class="progress mb-4" style="height: 8px;">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: @(ViewBag.TotalStudents > 0 ? (ViewBag.SafeCount * 100 / ViewBag.TotalStudents) : 0)%" aria-valuenow="@ViewBag.SafeCount" aria-valuemin="0" aria-valuemax="@ViewBag.TotalStudents"></div>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-3">
+                        <span><i class="bi bi-exclamation-triangle-fill text-danger me-2"></i>Bị ảnh hưởng</span>
+                        <span class="fw-bold">@ViewBag.AffectedCount</span>
+                    </div>
+                    <div class="progress mb-4" style="height: 8px;">
+                        <div class="progress-bar bg-danger" role="progressbar" style="width: @(ViewBag.TotalStudents > 0 ? (ViewBag.AffectedCount * 100 / ViewBag.TotalStudents) : 0)%" aria-valuenow="@ViewBag.AffectedCount" aria-valuemin="0" aria-valuemax="@ViewBag.TotalStudents"></div>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-3">
+                        <span><i class="bi bi-question-circle-fill text-secondary me-2"></i>Chưa cập nhật</span>
+                        <span class="fw-bold">@ViewBag.UnknownCount</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-secondary" role="progressbar" style="width: @(ViewBag.TotalStudents > 0 ? (ViewBag.UnknownCount * 100 / ViewBag.TotalStudents) : 0)%" aria-valuenow="@ViewBag.UnknownCount" aria-valuemin="0" aria-valuemax="@ViewBag.TotalStudents"></div>
+                    </div>
+                    
+                    <div class="mt-4 d-grid">
+                        <a asp-controller="StudentZone" asp-action="EmergencyAlert" class="btn btn-outline-danger">
+                            <i class="bi bi-broadcast"></i> Gửi cảnh báo khẩn cấp
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Info -->
+            <div class="card border-0 shadow-sm bg-primary text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-info-circle me-2"></i>Thông tin hệ thống</h5>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2"><i class="bi bi-check2 me-2"></i>Phiên bản: 1.0.0</li>
+                        <li class="mb-2"><i class="bi bi-check2 me-2"></i>Trạng thái: Hoạt động tốt</li>
+                        <li class="mb-2"><i class="bi bi-check2 me-2"></i>Database: In-Memory</li>
+                        <li><i class="bi bi-check2 me-2"></i>Last Update: @DateTime.Now.ToString("HH:mm")</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-shadow:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
+    }
+    .transition-all {
+        transition: all 0.3s ease;
+    }
+</style>
+
+<!-- Anime AI Assistant Widget -->
+<div id="anime-ai-widget" style="position: fixed; bottom: 20px; left: 20px; z-index: 1000; display: flex; align-items: flex-end;">
+    <!-- Chat Bubble -->
+    <div id="ai-chat-bubble" class="card shadow-lg border-0 mb-3 me-2 d-none" style="width: 300px; border-radius: 20px; border-bottom-left-radius: 0;">
+        <div class="card-header bg-info text-white border-0" style="border-top-left-radius: 20px; border-top-right-radius: 20px;">
+            <div class="d-flex justify-content-between align-items-center">
+                <small class="fw-bold"><i class="bi bi-stars"></i> @assistantTitle</small>
+                <button id="close-ai-chat" class="btn btn-sm text-white p-0"><i class="bi bi-x-lg"></i></button>
+            </div>
+        </div>
+        <div class="card-body p-2">
+            <div id="ai-messages" class="overflow-auto mb-2" style="height: 200px; font-size: 0.9rem;">
+                <div class="text-muted text-center small mt-5">
+                    @welcomeMessage
+                </div>
+            </div>
+            <div class="input-group input-group-sm">
+                <input type="text" id="ai-input" class="form-control border-info" placeholder="Nhập câu hỏi...">
+                <button id="ai-send" class="btn btn-info text-white"><i class="bi bi-send-fill"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Anime Character Image (Click to toggle chat) -->
+    <div id="anime-avatar" style="cursor: pointer; transition: transform 0.3s;">
+        <img src="/images/AI.jpg" 
+             alt="AI Assistant" 
+             style="width: 120px; height: 120px; object-fit: cover; border-radius: 50%; filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.3));"
+             title="Click để chat với em nha!">
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const avatar = document.getElementById('anime-avatar');
+        const chatBubble = document.getElementById('ai-chat-bubble');
+        const closeBtn = document.getElementById('close-ai-chat');
+        const sendBtn = document.getElementById('ai-send');
+        const input = document.getElementById('ai-input');
+        const messages = document.getElementById('ai-messages');
+
+        // Toggle Chat
+        avatar.addEventListener('click', () => {
+            chatBubble.classList.toggle('d-none');
+            avatar.style.transform = chatBubble.classList.contains('d-none') ? 'scale(1)' : 'scale(1.1)';
+        });
+
+        closeBtn.addEventListener('click', () => {
+            chatBubble.classList.add('d-none');
+            avatar.style.transform = 'scale(1)';
+        });
+
+        // Send Message Logic
+        async function sendMessage() {
+            const text = input.value.trim();
+            if (!text) return;
+
+            // User Message
+            appendMessage('@(User.IsInRole("Admin") ? "Admin" : "Bạn")', text, 'text-end text-primary');
+            input.value = '';
+            input.disabled = true;
+
+            // Loading
+            const loadingId = appendMessage('AI', 'Đang suy nghĩ... (o_O)', 'text-start text-muted');
+
+            try {
+                const response = await fetch('/Dashboard/Chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: text })
+                });
+                
+                const data = await response.json();
+                
+                // Remove loading
+                document.getElementById(loadingId).remove();
+                
+                // AI Response
+                appendMessage('AI', data.response, 'text-start text-dark');
+            } catch (error) {
+                document.getElementById(loadingId).remove();
+                appendMessage('System', 'Em bị lỗi rồi... (T_T)', 'text-danger text-center');
+            } finally {
+                input.disabled = false;
+                input.focus();
+            }
+        }
+
+        sendBtn.addEventListener('click', sendMessage);
+        input.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        function appendMessage(sender, text, cssClass) {
+            const id = 'msg-' + Date.now();
+            const div = document.createElement('div');
+            div.id = id;
+            div.className = `mb-2 ${cssClass}`;
+            div.innerHTML = `<strong>${sender}:</strong> ${text}`;
+            messages.appendChild(div);
+            messages.scrollTop = messages.scrollHeight;
+            return id;
+        }
+    });
+</script>

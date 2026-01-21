@@ -1,0 +1,98 @@
+@model StudentsManagement.Models.CourseClass
+
+@{
+    ViewData["Title"] = "Create";
+}
+
+<h1>Create</h1>
+
+<h4>CourseClass</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group mb-3">
+                        <label asp-for="ClassCode" class="control-label fw-bold"></label>
+                        <input asp-for="ClassCode" class="form-control" />
+                        <span asp-validation-for="ClassCode" class="text-danger"></span>
+                    </div>
+                    <div class="form-group mb-3">
+                        <label asp-for="SubjectId" class="control-label fw-bold"></label>
+                        <select asp-for="SubjectId" class ="form-control" asp-items="ViewBag.SubjectId"></select>
+                    </div>
+                    <div class="form-group mb-3">
+                        <label asp-for="LecturerId" class="control-label fw-bold"></label>
+                        <select asp-for="LecturerId" class ="form-control" asp-items="ViewBag.LecturerId"></select>
+                    </div>
+                    <div class="form-group mb-3">
+                        <label asp-for="MaxCapacity" class="control-label fw-bold"></label>
+                        <input asp-for="MaxCapacity" class="form-control" />
+                        <span asp-validation-for="MaxCapacity" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group mb-3">
+                        <label asp-for="Room" class="control-label fw-bold"></label>
+                        <input asp-for="Room" class="form-control" />
+                        <span asp-validation-for="Room" class="text-danger"></span>
+                    </div>
+                    <div class="row">
+                        <div class="col-4">
+                            <div class="form-group mb-3">
+                                <label asp-for="DayOfWeek" class="control-label fw-bold"></label>
+                                <select asp-for="DayOfWeek" class="form-control">
+                                    <option value="2">Thứ 2</option>
+                                    <option value="3">Thứ 3</option>
+                                    <option value="4">Thứ 4</option>
+                                    <option value="5">Thứ 5</option>
+                                    <option value="6">Thứ 6</option>
+                                    <option value="7">Thứ 7</option>
+                                    <option value="8">Chủ Nhật</option>
+                                </select>
+                                <span asp-validation-for="DayOfWeek" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="form-group mb-3">
+                                <label asp-for="StartPeriod" class="control-label fw-bold"></label>
+                                <input asp-for="StartPeriod" class="form-control" type="number" min="1" max="15" />
+                                <span asp-validation-for="StartPeriod" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="form-group mb-3">
+                                <label asp-for="EndPeriod" class="control-label fw-bold"></label>
+                                <input asp-for="EndPeriod" class="form-control" type="number" min="1" max="15" />
+                                <span asp-validation-for="EndPeriod" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group mb-3">
+                        <label asp-for="Semester" class="control-label fw-bold"></label>
+                        <input asp-for="Semester" class="form-control" />
+                        <span asp-validation-for="Semester" class="text-danger"></span>
+                    </div>
+                    <div class="form-group mb-3">
+                        <label asp-for="SchoolYear" class="control-label fw-bold"></label>
+                        <input asp-for="SchoolYear" class="form-control" />
+                        <span asp-validation-for="SchoolYear" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Create" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

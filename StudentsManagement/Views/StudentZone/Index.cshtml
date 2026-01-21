@@ -1,0 +1,352 @@
+﻿@{
+    ViewData["Title"] = "Vùng sinh viên - Bản đồ phân bố";
+    var provinces = ViewBag.Provinces as List<dynamic>;
+}
+
+<div class="container mt-4">
+    <h1><i class="bi bi-geo-alt-fill"></i> VÙNG SINH VIÊN</h1>
+    <p class="lead">Theo dõi và quản lý sinh viên theo khu vực cư trú</p>
+    <hr />
+
+    <!-- Thống kê nhanh -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <a asp-action="List" asp-route-type="Residence" asp-route-value="All" class="text-decoration-none">
+                <div class="card text-white bg-primary h-100 hover-shadow transition-all">
+                    <div class="card-body text-center">
+                        <i class="bi bi-people-fill" style="font-size: 3rem;"></i>
+                        <h2 class="mt-3">@ViewBag.TotalStudents</h2>
+                        <p class="mb-0">Tổng sinh viên</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a asp-action="List" asp-route-type="Residence" asp-route-value="Ở trọ" class="text-decoration-none">
+                <div class="card text-white bg-warning h-100 hover-shadow transition-all">
+                    <div class="card-body text-center">
+                        <i class="bi bi-house-door-fill" style="font-size: 3rem;"></i>
+                        <h2 class="mt-3">@ViewBag.StudentsInRental</h2>
+                        <p class="mb-0">Ở trọ</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a asp-action="List" asp-route-type="Residence" asp-route-value="Ký túc xá" class="text-decoration-none">
+                <div class="card text-white bg-info h-100 hover-shadow transition-all">
+                    <div class="card-body text-center">
+                        <i class="bi bi-building-fill" style="font-size: 3rem;"></i>
+                        <h2 class="mt-3">@ViewBag.StudentsInDormitory</h2>
+                        <p class="mb-0">Ở KTX</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a asp-action="List" asp-route-type="Residence" asp-route-value="Ở cùng gia đình" class="text-decoration-none">
+                <div class="card text-white bg-success h-100 hover-shadow transition-all">
+                    <div class="card-body text-center">
+                        <i class="bi bi-house-heart-fill" style="font-size: 3rem;"></i>
+                        <h2 class="mt-3">@ViewBag.StudentsWithFamily</h2>
+                        <p class="mb-0">Ở cùng gia đình</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Thống kê an toàn -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <a asp-action="List" asp-route-type="Safety" asp-route-value="An toàn" class="text-decoration-none">
+                <div class="card text-white bg-success h-100 hover-shadow transition-all">
+                    <div class="card-body text-center">
+                        <i class="bi bi-shield-check" style="font-size: 3rem;"></i>
+                        <h2 class="mt-3">@ViewBag.SafeCount</h2>
+                        <p class="mb-0">An toàn</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a asp-action="List" asp-route-type="Safety" asp-route-value="Bị ảnh hưởng" class="text-decoration-none">
+                <div class="card text-white bg-danger h-100 hover-shadow transition-all">
+                    <div class="card-body text-center">
+                        <i class="bi bi-exclamation-octagon-fill" style="font-size: 3rem;"></i>
+                        <h2 class="mt-3">@ViewBag.AffectedCount</h2>
+                        <p class="mb-0">Bị ảnh hưởng</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a asp-action="List" asp-route-type="Safety" asp-route-value="Chưa cập nhật" class="text-decoration-none">
+                <div class="card text-white bg-secondary h-100 hover-shadow transition-all">
+                    <div class="card-body text-center">
+                        <i class="bi bi-question-circle-fill" style="font-size: 3rem;"></i>
+                        <h2 class="mt-3">@ViewBag.UnknownCount</h2>
+                        <p class="mb-0">Chưa cập nhật</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <style>
+        .hover-shadow:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
+            cursor: pointer;
+        }
+        .transition-all {
+            transition: all 0.3s ease;
+        }
+    </style>
+
+    <!-- Nút cảnh báo khẩn cấp & Cập nhật trạng thái -->
+    @if (User.IsInRole("Admin"))
+    {
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <a asp-action="EmergencyAlert" class="btn btn-danger btn-lg w-100">
+                <i class="bi bi-exclamation-triangle-fill"></i> Gửi cảnh báo khẩn cấp (Admin)
+            </a>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Mô phỏng: Sinh viên báo cáo an toàn (Admin Test)</h5>
+                    <form asp-action="UpdateSafetyStatus" method="post" class="row g-2">
+                        <div class="col-auto">
+                            <input type="number" name="studentId" class="form-control" placeholder="ID Sinh viên" required>
+                        </div>
+                        <div class="col-auto">
+                            <select name="status" class="form-select">
+                                <option value="An toàn">An toàn</option>
+                                <option value="Bị ảnh hưởng">Bị ảnh hưởng</option>
+                            </select>
+                        </div>
+                        <div class="col-auto">
+                            <button type="submit" class="btn btn-primary">Cập nhật</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    }
+
+    <!-- Tìm kiếm sinh viên -->
+    <div class="card mb-4">
+        <div class="card-header bg-light">
+            <h5 class="mb-0"><i class="bi bi-search"></i> Tìm kiếm sinh viên</h5>
+        </div>
+        <div class="card-body">
+            <form asp-action="Search" method="get" class="row g-3">
+                <div class="col-md-4">
+                    <label for="province" class="form-label">Khu vực (Tỉnh/Thành phố)</label>
+                    <select name="province" id="province" class="form-select" onchange="loadWards()">
+                        <option value="">-- Tất cả khu vực --</option>
+                        @if (provinces != null)
+                        {
+                            foreach (var p in provinces)
+                            {
+                                if (p.Province != null)
+                                {
+                                    <option value="@p.Province">@p.Province</option>
+                                }
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="ward" class="form-label">Xã/Phường</label>
+                    <select name="ward" id="ward" class="form-select" disabled>
+                        <option value="">-- Chọn Tỉnh/TP trước --</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="residenceType" class="form-label">Loại cư trú</label>
+                    <select name="residenceType" id="residenceType" class="form-select">
+                        <option value="">-- Tất cả loại cư trú --</option>
+                        <option value="Ký túc xá">Ký túc xá</option>
+                        <option value="Ở trọ">Ở trọ</option>
+                        <option value="Ở cùng gia đình">Ở cùng gia đình</option>
+                    </select>
+                </div>
+                <div class="col-12 text-end">
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-search"></i> Tìm kiếm
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function loadWards() {
+            var province = document.getElementById("province").value;
+            var wardSelect = document.getElementById("ward");
+            
+            if (province) {
+                wardSelect.disabled = false;
+                wardSelect.innerHTML = '<option value="">Đang tải...</option>';
+                
+                fetch('/StudentZone/GetWards?province=' + encodeURIComponent(province))
+                    .then(response => response.json())
+                    .then(data => {
+                        wardSelect.innerHTML = '<option value="">-- Tất cả Xã/Phường --</option>';
+                        data.forEach(item => {
+                            var option = document.createElement("option");
+                            option.value = item;
+                            option.text = item;
+                            wardSelect.appendChild(option);
+                        });
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        wardSelect.innerHTML = '<option value="">Lỗi tải dữ liệu</option>';
+                    });
+            } else {
+                wardSelect.disabled = true;
+                wardSelect.innerHTML = '<option value="">-- Chọn Tỉnh/TP trước --</option>';
+            }
+        }
+    </script>
+
+    <!-- Bản đồ phân bố theo tỉnh -->
+    <div class="card">
+        <div class="card-header bg-light">
+            <h5 class="mb-0"><i class="bi bi-map-fill"></i> Phân bố sinh viên theo tỉnh/thành phố</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                @if (provinces != null && provinces.Any())
+                {
+                    @foreach (var province in provinces)
+                    {
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="card h-100 border-primary">
+                                <div class="card-body">
+                                    <h5 class="card-title">
+                                        <i class="bi bi-geo-fill text-primary"></i> @province.Province
+                                    </h5>
+                                    <p class="card-text">
+                                        <span class="badge bg-primary fs-6">@province.Count sinh viên</span>
+                                    </p>
+                                    <a asp-action="ByProvince" asp-route-province="@province.Province" class="btn btn-outline-primary">
+                                        <i class="bi bi-eye"></i> Xem chi tiết
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="col-12">
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> Chưa có dữ liệu phân bố
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mt-4">
+        <a asp-controller="Dashboard" asp-action="Index" class="btn btn-secondary btn-lg">
+            <i class="bi bi-arrow-left"></i> Quay lại trang chủ
+        </a>
+    </div>
+</div>
+
+<!-- Chat Widget -->
+<div id="chat-widget" style="position: fixed; bottom: 20px; right: 20px; z-index: 1000;">
+    <div id="chat-toggle" style="cursor: pointer; transition: transform 0.3s;">
+        <img src="/images/AI.jpg" 
+             alt="AI Assistant" 
+             style="width: 80px; height: 80px; object-fit: cover; border-radius: 50%; filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.3)); border: 3px solid #fff;"
+             title="Click để chat với mình nhé!">
+    </div>
+    
+    <div id="chat-box" class="card shadow-lg d-none" style="position: absolute; bottom: 90px; right: 0; width: 350px; height: 450px;">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="bi bi-robot"></i> Trợ lý Sinh viên</h5>
+            <button id="chat-close" class="btn btn-sm btn-close btn-close-white"></button>
+        </div>
+        <div class="card-body d-flex flex-column">
+            <div id="chat-messages" class="flex-grow-1 overflow-auto mb-3" style="border: 1px solid #eee; border-radius: 5px; padding: 10px;">
+                <div class="text-muted small text-center">Hãy hỏi tôi bất cứ điều gì về học tập!</div>
+            </div>
+            <div class="input-group">
+                <input type="text" id="chat-input" class="form-control" placeholder="Nhập câu hỏi...">
+                <button id="chat-send" class="btn btn-primary"><i class="bi bi-send"></i></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const toggleBtn = document.getElementById('chat-toggle');
+        const closeBtn = document.getElementById('chat-close');
+        const chatBox = document.getElementById('chat-box');
+        const sendBtn = document.getElementById('chat-send');
+        const input = document.getElementById('chat-input');
+        const messages = document.getElementById('chat-messages');
+
+        toggleBtn.addEventListener('click', () => chatBox.classList.toggle('d-none'));
+        closeBtn.addEventListener('click', () => chatBox.classList.add('d-none'));
+
+        async function sendMessage() {
+            const text = input.value.trim();
+            if (!text) return;
+
+            // Add user message
+            appendMessage('Bạn', text, 'text-end text-primary');
+            input.value = '';
+            input.disabled = true;
+
+            // Add loading
+            const loadingId = appendMessage('AI', 'Đang suy nghĩ...', 'text-start text-muted');
+
+            try {
+                const response = await fetch('/StudentZone/Chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: text })
+                });
+                
+                const data = await response.json();
+                
+                // Remove loading and add response
+                document.getElementById(loadingId).remove();
+                appendMessage('AI', data.response, 'text-start text-dark');
+            } catch (error) {
+                document.getElementById(loadingId).remove();
+                appendMessage('Hệ thống', 'Có lỗi xảy ra.', 'text-danger text-center');
+            } finally {
+                input.disabled = false;
+                input.focus();
+            }
+        }
+
+        sendBtn.addEventListener('click', sendMessage);
+        input.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        function appendMessage(sender, text, cssClass) {
+            const id = 'msg-' + Date.now();
+            const div = document.createElement('div');
+            div.id = id;
+            div.className = `mb-2 ${cssClass}`;
+            div.innerHTML = `<strong>${sender}:</strong> ${text}`;
+            messages.appendChild(div);
+            messages.scrollTop = messages.scrollHeight;
+            return id;
+        }
+    });
+</script>

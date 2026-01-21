@@ -1,0 +1,122 @@
+@model StudentsManagement.Models.CourseClass
+
+@{
+    ViewData["Title"] = "Chi tiết lớp học phần";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>@Model.ClassCode</h1>
+        <div>
+            <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-warning">Chỉnh sửa</a>
+            <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Thông tin lớp học</h5>
+        </div>
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-3">Môn học:</dt>
+                <dd class="col-sm-9">
+                    @(Model?.Subject?.SubjectName ?? "Chưa cập nhật")
+                    <small class="text-muted">(@(Model?.Subject?.SubjectCode ?? "N/A"))</small>
+                </dd>
+
+                <dt class="col-sm-3">Giảng viên:</dt>
+                <dd class="col-sm-9">
+                    @(Model?.Lecturer?.FullName ?? "Chưa phân công")
+                    <small class="text-muted">(@(Model.Lecturer?.Email ?? "N/A"))</small>
+                </dd>
+
+                <dt class="col-sm-3">Lịch học:</dt>
+                <dd class="col-sm-9">
+                    @if (Model.DayOfWeek > 0)
+                    {
+                        <span>Thứ @Model.DayOfWeek, Tiết @Model.StartPeriod - @Model.EndPeriod</span>
+                    } else {
+                        <span>Chưa xếp lịch</span>
+                    }
+                </dd>
+
+                <dt class="col-sm-3">Phòng học:</dt>
+                <dd class="col-sm-9">@(Model.Room ?? "Chưa xếp phòng")</dd>
+                
+                <dt class="col-sm-3">Sĩ số:</dt>
+                <dd class="col-sm-9">
+                    @(Model.Enrollments?.Count ?? 0) / @Model.MaxCapacity
+                    <div class="progress" style="height: 5px; width: 200px;">
+                        @{
+                            var percent = Model.MaxCapacity > 0 ? ((double)(Model.Enrollments?.Count ?? 0) / Model.MaxCapacity) * 100 : 0;
+                            var color = percent > 90 ? "bg-danger" : "bg-success";
+                        }
+                        <div class="progress-bar @color" role="progressbar" style="width: @percent%"></div>
+                    </div>
+                </dd>
+
+                <dt class="col-sm-3">Học kỳ:</dt>
+                <dd class="col-sm-9">@Model.Semester</dd>
+                
+                <dt class="col-sm-3">Năm học:</dt>
+                <dd class="col-sm-9">@Model.SchoolYear</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Danh sách sinh viên (@(Model.Enrollments?.Count ?? 0))</h5>
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-action="EnrollStudents" asp-route-id="@Model.Id" class="btn btn-light btn-sm text-primary fw-bold">
+                    <i class="bi bi-person-plus-fill"></i> Thêm sinh viên
+                </a>
+            }
+        </div>
+        <div class="card-body">
+            @if (Model.Enrollments != null && Model.Enrollments.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>MSSV</th>
+                                <th>Họ tên</th>
+                                <th>Email</th>
+                                <th>Điểm TK</th>
+                                <th>Đánh giá</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Enrollments)
+                            {
+                                <tr>
+                                    <td>@item.Student?.StudentCode</td>
+                                    <td>@item.Student?.FullName</td>
+                                    <td>@item.Student?.Email</td>
+                                    <td>@item.AverageScore</td>
+                                    <td>@item.TeacherComment</td>
+                                    <td>
+                                        @if (User.IsInRole("Admin") || User.IsInRole("Lecturer"))
+                                        {
+                                            <a asp-controller="Enrollments" asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-primary">
+                                                <i class="bi bi-pencil-square"></i> Nhập điểm/Đánh giá
+                                            </a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="text-muted text-center my-3">Chưa có sinh viên đăng ký.</p>
+            }
+        </div>
+    </div>
+</div>
