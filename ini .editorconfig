@@ -1,0 +1,16 @@
+root = true
+
+# All files
+[*]
+charset = utf-8-bom
+end_of_line = crlf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Razor files
+[*.cshtml]
+charset = utf-8-bom
+
+# C# files
+[*.cs]
+charset = utf-8-bom
